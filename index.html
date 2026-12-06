@@ -566,7 +566,7 @@ main { max-width: 1020px; margin: 0 auto; position: relative; z-index: 1; }
     return ctx;
   }
   /* sound effects are recorded-style audio files in /sfx (rendered with layered bells, filtered noise and room reverb) */
-  var SFX_VOL = { load: .8, click: .7, hover: .35, back: .7, blow: .9, pop: .9, cheer: .8, open: .8, close: .7 };
+  var SFX_VOL = { load: .45, click: .4, hover: .2, back: .4, blow: .5, pop: .5, cheer: .45, open: .45, close: .4 };
   var bank = {};
   Object.keys(SFX_VOL).forEach(function (k) { var a = new Audio('sfx/' + k + '.mp3'); a.preload = 'auto'; bank[k] = a; });
   function play_(name, delay) {
@@ -601,7 +601,7 @@ main { max-width: 1020px; margin: 0 auto; position: relative; z-index: 1; }
   } catch (e) {}
 
   /* the camera tile plays the flicker sound file */
-  var cam = new Audio('flicker.wav'); cam.preload = 'auto';
+  var cam = new Audio('flicker.wav'); cam.preload = 'auto'; cam.volume = .6;
   function camClick() { if (muted) return; try { cam.currentTime = 0; var r = cam.play(); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
   /* camera flash for the photos tile (skipped for reduced motion) */
   var fl = document.createElement('div'); fl.className = 'flash'; fl.setAttribute('aria-hidden', 'true'); document.body.appendChild(fl);
