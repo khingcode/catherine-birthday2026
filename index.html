@@ -555,7 +555,7 @@ main { max-width: 1020px; margin: 0 auto; position: relative; z-index: 1; }
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var first = true;
 
-  /* sound effects: synthesized with Web Audio, so there are no files to load */
+  /* sound effects */
   var AC = window.AudioContext || window.webkitAudioContext;
   var ctx = null, master = null, muted = false, loadDone = false;
   try { muted = localStorage.getItem('kate-mute') === '1'; } catch (e) {}
@@ -565,54 +565,19 @@ main { max-width: 1020px; margin: 0 auto; position: relative; z-index: 1; }
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
   }
-  function tone(f, t0, dur, type, vol, slideTo) {
-    var c = ctx, o = c.createOscillator(), g = c.createGain();
-    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
-    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol || .2, t0 + .012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + .03);
-  }
-  function noise(t0, dur, f0, f1, vol) {
-    var c = ctx, n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-    for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    var src = c.createBufferSource(); src.buffer = b;
-    var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
-    bp.frequency.setValueAtTime(f0, t0); bp.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
-    var g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol, t0 + dur * .25);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(bp); bp.connect(g); g.connect(master); src.start(t0);
-  }
-  var N = { C5: 523.25, E5: 659.25, G5: 783.99, C6: 1046.5, E6: 1318.5, G6: 1568, A5: 880, D6: 1174.7 };
-  var sfx = {
-    load: function (t) { [N.C5, N.E5, N.G5, N.C6, N.E6].forEach(function (f, i) { tone(f, t + i * .09, .5, 'sine', .13); tone(f * 2, t + i * .09, .3, 'sine', .035); }); },
-    click: function (t) { tone(620, t, .09, 'sine', .16, 940); tone(1240, t + .02, .07, 'sine', .04); },
-    hover: function (t) { tone(1500, t, .05, 'sine', .035); },
-    blow: function (t) {
-      noise(t, .75, 1800, 450, .5);
-      tone(300, t, .35, 'sine', .05, 120);
-      for (var i = 0; i < 4; i++) tone(2400 + i * 300, t + .55 + i * .03, .05, 'square', .02);
-      noise(t + .8, .5, 3200, 900, .1);
-    },
-    pop: function (t) { noise(t, .12, 3000, 800, .35); tone(180, t, .12, 'sine', .22, 70); },
-    cheer: function (t) { [N.G5, N.C6, N.E6, N.G6].forEach(function (f, i) { tone(f, t + i * .08, .55, 'triangle', .1); }); tone(N.C6, t + .4, .9, 'sine', .08); },
-    open: function (t) { noise(t, .35, 500, 2600, .22); [N.E6, N.G6, 2093].forEach(function (f, i) { tone(f, t + .18 + i * .07, .4, 'sine', .07); }); },
-    close: function (t) { noise(t, .3, 2400, 500, .2); tone(N.G5, t + .1, .25, 'sine', .08, N.C5); },
-    back: function (t) { tone(760, t, .1, 'sine', .14, 480); },
-    shutter: function (t) {
-      tone(3800, t, .22, 'sine', .05, 1800);
-      noise(t + .05, .05, 5000, 2500, .5); tone(1400, t + .05, .04, 'square', .05);
-      noise(t + .12, .07, 3000, 1200, .45); tone(900, t + .12, .06, 'square', .05);
-      tone(2600, t + .2, .35, 'sine', .035, 5200);
-    }
-  };
+  /* sound effects are recorded-style audio files in /sfx (rendered with layered bells, filtered noise and room reverb) */
+  var SFX_VOL = { load: .8, click: .7, hover: .35, back: .7, blow: .9, pop: .9, cheer: .8, open: .8, close: .7 };
+  var bank = {};
+  Object.keys(SFX_VOL).forEach(function (k) { var a = new Audio('sfx/' + k + '.mp3'); a.preload = 'auto'; bank[k] = a; });
   function play_(name, delay) {
-    if (muted) return;
-    var c = audio(); if (!c || !sfx[name]) return;
-    sfx[name](c.currentTime + .02 + (delay || 0));
+    if (muted || !bank[name]) return;
+    var go = function () {
+      try {
+        var a = bank[name].cloneNode(); a.volume = SFX_VOL[name];
+        var r = a.play(); if (r && r.catch) r.catch(function () {});
+      } catch (e) {}
+    };
+    if (delay) setTimeout(go, delay * 1000); else go();
   }
   /* the welcome chime plays on the first touch, because browsers block sound before that */
   function welcome() {
