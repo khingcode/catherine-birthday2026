@@ -193,8 +193,8 @@ main { max-width: 1020px; margin: 0 auto; position: relative; z-index: 1; }
 .player :focus-visible { outline-color: var(--yellow); }
 
 /* ---------- 4. photos ---------- */
-.wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; width: min(100%, 860px); margin-top: 2.25rem; }
-.polaroid { position: relative; background: #fff; padding: 9px 9px 0; margin: 0; border-radius: 3px; box-shadow: 0 12px 20px -10px rgba(62,42,107,.55), 0 0 0 1px rgba(62,42,107,.08); transition: transform .25s; }
+.wall { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; width: min(100%, 860px); margin-top: 2.25rem; }
+.polaroid { flex: 0 0 calc((100% - 4.5rem) / 4); position: relative; background: #fff; padding: 9px 9px 0; margin: 0; border-radius: 3px; box-shadow: 0 12px 20px -10px rgba(62,42,107,.55), 0 0 0 1px rgba(62,42,107,.08); transition: transform .25s; }
 .polaroid { transform: var(--t, none); }
 .polaroid:hover { transform: rotate(0) translateY(-4px); }
 .polaroid img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #e9e4d3; }
@@ -281,7 +281,7 @@ main { max-width: 1020px; margin: 0 auto; position: relative; z-index: 1; }
 .polaroid:nth-child(odd) { --t: rotate(-1.6deg); }
 .polaroid:nth-child(even) { --t: rotate(1.6deg) translateY(10px); }
 .wall .polaroid { animation: drop .85s cubic-bezier(.34,1.3,.64,1) backwards; }
-.wall .polaroid:nth-child(1) { animation-delay: .1s; } .wall .polaroid:nth-child(2) { animation-delay: .25s; } .wall .polaroid:nth-child(3) { animation-delay: .4s; } .wall .polaroid:nth-child(4) { animation-delay: .55s; }
+.wall .polaroid:nth-child(1) { animation-delay: .1s; } .wall .polaroid:nth-child(2) { animation-delay: .25s; } .wall .polaroid:nth-child(3) { animation-delay: .4s; } .wall .polaroid:nth-child(4) { animation-delay: .55s; } .wall .polaroid:nth-child(5) { animation-delay: .7s; }
 
 .sparkle { animation: twinkle 3.2s ease-in-out infinite; }
 .sparkle.s2 { animation-delay: -1.6s; }
@@ -318,7 +318,7 @@ main { max-width: 1020px; margin: 0 auto; position: relative; z-index: 1; }
   .inside-left::after { inset: auto 0 0 0; width: auto; height: 14px; background: linear-gradient(0deg, rgba(62,42,107,.1), transparent); }
   .page-right::before { inset: 0 0 auto 0; width: auto; height: 14px; background: linear-gradient(180deg, rgba(62,42,107,.1), transparent); }
   .balloons { max-width: 130px; }
-  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; }
+  .wall { gap: 1.25rem 1rem; } .polaroid { flex-basis: calc((100% - 1rem) / 2); }
   .sparkle.s1 { top: 14px; right: 18px; }
   .title.rainbow::before { left: -14px; top: -18px; }
   .title.rainbow::after { right: -14px; }
@@ -495,6 +495,7 @@ main { max-width: 1020px; margin: 0 auto; position: relative; z-index: 1; }
           <figure class="polaroid"><span class="tape"></span><img src="img/fav2.jpg" alt="Me and Kate at a cafe table" style="object-position: 45% 50%"><figcaption>Simple celebration with Matcha last year on your birthday :)</figcaption></figure>
           <figure class="polaroid"><span class="tape"></span><img src="img/fav3.jpg" alt="Kate and me hugging on the street at night" style="object-position: 45% 50%"><figcaption>The last day before I left, surprise visit!</figcaption></figure>
           <figure class="polaroid"><span class="tape"></span><img src="img/card.jpg" alt="Kate and me smiling together, holding a little plush" style="object-position: 50% 38%"><figcaption>My despedida, really felt your presence and forever grateful!</figcaption></figure>
+          <figure class="polaroid"><span class="tape"></span><img src="img/fav4.jpg" alt="Kate flashing a peace sign next to me in a purple cap" style="object-position: 50% 30%"><figcaption>Visited your house to help with Blackboard HAHA</figcaption></figure>
         </div>
         <a class="back" href="#menu" aria-label="Back to your gifts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></a>
       </section>
